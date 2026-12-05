@@ -45,9 +45,3 @@ Görsel galeri: Ülkelerin ve turistik yerlerin fotoğraflarının görüntülen
 Proje tamamlandığında kullanıcıların farklı ülkeler hakkında temel bilgilere tek bir platform üzerinden ulaşabilmesi beklenmektedir. Web sitesinin, dünya kültürlerini tanımayı kolaylaştırması, coğrafi bilgileri geliştirmesi ve kullanıcılara yeni yerler keşfetme konusunda ilham vermesi hedeflenmektedir.
 
 Sonuç olarak Keşfet Dünya, bilgi edinmeyi ve dünyayı tanımayı kolaylaştıran, eğitici, görsel açıdan zengin ve kullanıcı dostu bir web sitesi olacaktır.
-## AI Log (Yapay Zeka Kullanım Kaydı)
-
-- **Tarih / Hafta:** 06.12.2026
-- **Yapay Zekadan Ne İstendi:** "Keşfet Dünya" web sitesi projesine ülke, başkent ve kıta bazlı anlık arama özelliği, kıta filtreleme ve A-Z / Z-A sıralama seçenekleri ile gezilecek yerlere tıklandığında açılan detay/seyahat notu modalı eklenmesi istendi.
-- **Yapay Zekanın Verdiği Cevap:** Mevcut tasarım ve renk paleti korunarak dinamik kart listeleme, kıta ve alfabetik sıralama fonksiyonları, `localStorage` destekli seyahat notu ekleme modalı ve Git/GitHub branch yönetimi adımları sunuldu.
-- **Ne Kadarı Kullanıldı:** Üretilen arama, filtreleme, sıralama ve etkileşimli modal kodları mevcut HTML/CSS/JS yapısına tam uyarlanarak ayrı branch'ler (`feature/arama-ve-siralama` ve `feature/kullanici-etkilesimi`) üzerinden projeye entegre edildi.
