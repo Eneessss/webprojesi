@@ -70,11 +70,14 @@ h1 em{font-style:normal;color:var(--turkuaz)}
 .fav-btn{width:100%;background:var(--turkuaz);color:#032420;font-weight:700;border-radius:26px;padding:12px}
 .fav-btn.ekli{background:transparent;color:var(--turkuaz);border:1px solid var(--turkuaz)}
 
-/* ===== POPÜLER ÜLKELER ===== */
+/* ===== POPÜLER ÜLKELER & FİLTRE/SIRALAMA ===== */
 .populer{padding:20px 4% 40px}
-.baslik-satir{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.baslik-satir{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px}
 .baslik-satir h2,.favler h2{font-size:1.35rem}
-#tumunu{color:var(--turkuaz);font-size:.9rem}
+.filtre-araclari{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.filtre-select{background:var(--kutu);border:1px solid var(--cizgi);color:var(--yazi);border-radius:20px;padding:8px 16px;font-size:.9rem;outline:none;cursor:pointer}
+.filtre-select:focus{border-color:var(--turkuaz)}
+#tumunu{color:var(--turkuaz);font-size:.9rem;margin-left:6px}
 .kartlar{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
 .kart{background:var(--panel);border:1px solid var(--cizgi);border-radius:12px;overflow:hidden;text-align:left;transition:border-color .2s}
 .kart:hover,.kart.aktif{border-color:var(--turkuaz)}
@@ -85,6 +88,7 @@ h1 em{font-style:normal;color:var(--turkuaz)}
 .kart-ust strong{flex:1}
 .ok{width:28px;height:28px;border-radius:50%;border:1px solid var(--turkuaz);color:var(--turkuaz);display:grid;place-items:center;font-size:.8rem}
 .kart small{color:#c3d1e2}
+.sonuc-yok{grid-column:1/-1;text-align:center;padding:28px;background:var(--panel);border:1px dashed var(--cizgi);border-radius:12px;color:var(--soluk)}
 
 /* ===== FAVORİLER ===== */
 .favler{padding:0 4% 50px}
@@ -134,7 +138,7 @@ h1 em{font-style:normal;color:var(--turkuaz)}
       <a href="#populer">Ülkeleri Keşfet</a>
       <a href="#favler">Favorilerim</a>
     </nav>
-    <input id="ara" type="search" placeholder="Ülke ara…" aria-label="Ülke ara">
+    <input id="ara" type="search" placeholder="Ülke, başkent veya kıta ara…" aria-label="Ülke ara">
     <button class="kullanici" aria-label="Hesap">👤</button>
   </header>
 
@@ -164,11 +168,25 @@ h1 em{font-style:normal;color:var(--turkuaz)}
       <aside class="panel" id="panel" aria-live="polite"></aside>
     </section>
 
-    <!-- POPÜLER ÜLKELER -->
+    <!-- POPÜLER ÜLKELER (FİLTRELEME VE SIRALAMA EKLENDİ) -->
     <section class="populer" id="populer">
       <div class="baslik-satir">
         <h2>📍 Popüler Ülkeler</h2>
-        <a href="#populer" id="tumunu">Tümünü Gör →</a>
+        <div class="filtre-araclari">
+          <select id="kitaFiltre" class="filtre-select" aria-label="Kıtaya göre filtrele">
+            <option value="hepsi">Tüm Kıtalar</option>
+            <option value="Avrupa">Avrupa</option>
+            <option value="Asya">Asya</option>
+            <option value="Afrika">Afrika</option>
+            <option value="Güney Amerika">Güney Amerika</option>
+          </select>
+          <select id="siralaSelect" class="filtre-select" aria-label="Sıralama seç">
+            <option value="varsayilan">Sıralama: Varsayılan</option>
+            <option value="az">İsim (A - Z)</option>
+            <option value="za">İsim (Z - A)</option>
+          </select>
+          <a href="#populer" id="tumunu">Sıfırla ↺</a>
+        </div>
       </div>
       <div class="kartlar" id="kartlar"></div>
     </section>
@@ -181,21 +199,6 @@ h1 em{font-style:normal;color:var(--turkuaz)}
   </main>
 
   <script>
-/* =====================================================
-   KEŞFET DÜNYA - script.js
-   1) Veri  2) Yardımcılar  3) Ekrana çizen fonksiyonlar  4) Olaylar
-   ===================================================== */
-
-/* ---------- 1) VERİ ----------
-   Görseller Wikimedia Commons (özgür lisans) ve NASA (kamu malı) kaynaklıdır.
-   Bayraklar flagcdn.com'dan gelir. Bir görsel açılmazsa arkadaki renk geçişi görünür,
-   sayfa bozulmaz. Başka görsel istersen sadece dosya adını değiştir. */
-const commons = (dosya) =>
-  "https://commons.wikimedia.org/wiki/Special:FilePath/" + encodeURIComponent(dosya) + "?width=700";
-/* ---------- İÇ GÖRSELLER (internet gerektirmez) ----------
-   Bayraklar ve ülke/yer resimleri SVG olarak kodla çizilir; her zaman görünür ve telif sorunu yoktur.
-   Gerçek fotoğraf eklemek istersen aşağıdaki veri listesinde "foto" alanına kendi resim yolunu yaz
-   (örn. "resimler/turkiye.jpg"). Fotoğraf yüklenirse çizimin üstünü kaplar. */
 const svgUri = (s) => "data:image/svg+xml;utf8," + encodeURIComponent(s);
 const yildiz = (cx, cy, r) => Array.from({ length: 10 }, (_, i) => {
   const a = -Math.PI / 2 + i * Math.PI / 5, k = i % 2 ? r * 0.4 : r;
@@ -210,7 +213,6 @@ const BAYRAKLAR = {
 };
 const bayrak = (kod) => svgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 60" preserveAspectRatio="xMidYMid slice">${BAYRAKLAR[kod]}</svg>`);
 
-// Çizilmiş manzaralar (300x170)
 const gok = (a, b) => `<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="300" height="170" fill="url(#g)"/>`;
 const minare = (x, h) => `<rect x="${x - 4}" y="${135 - h}" width="8" height="${h}" fill="#e9d2b0"/><polygon points="${x - 5},${135 - h} ${x},${135 - h - 22} ${x + 5},${135 - h}" fill="#7d8aa0"/>`;
 const SAHNE = {
@@ -230,13 +232,10 @@ const SAHNE = {
   selale: () => gok("#6fc3a8", "#cdeee2") + `<rect y="60" width="110" height="110" fill="#2f7a4a"/><rect x="190" y="60" width="110" height="110" fill="#2f7a4a"/>` + [0, 1, 2, 3, 4].map((i) => `<rect x="${112 + i * 15}" y="60" width="11" height="90" fill="#f4fbff" opacity=".9"/>`).join("") + `<ellipse cx="150" cy="152" rx="70" ry="12" fill="#e9f7ff"/>`,
   orman: () => gok("#9ad7a8", "#2f7a4a") + `<path d="M0 135Q80 115 150 135T300 130V170H0z" fill="#2a74b5"/>` + [...Array(14)].map((_, i) => `<circle cx="${10 + i * 22}" cy="${100 + (i % 3) * 10}" r="${22 - (i % 2) * 4}" fill="${i % 2 ? "#1f6b3a" : "#2f8f4a"}"/>`).join("")
 };
-// Hangi ülke / yer hangi manzarayı kullanır
 const SAHNE_ULKE = { tr: "ayasofya", it: "kolezyum", jp: "fuji", eg: "piramit", br: "cristo" };
 const SAHNE_YER = { "Kapadokya": "balon", "İstanbul": "ayasofya", "Pamukkale": "travertan", "Roma": "kolezyum", "Venedik": "venedik", "Pisa": "pisa",
   "Fuji Dağı": "fuji", "Kyoto": "pagoda", "Tokyo": "tokyo", "Giza": "piramit", "Ebu Simbel": "tapinak", "Kahire": "kahire", "Rio": "cristo", "Iguazu": "selale", "Amazon": "orman" };
-// Kutunun arka planına manzarayı koyar
 const arka = (ad) => `background-image:url('${svgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 170" preserveAspectRatio="xMidYMid slice">${SAHNE[ad]()}</svg>`)}')`;
-
 
 const ulkeler = [
   { id:"tr", ad:"Türkiye", bayrak:bayrak("tr"), slogan:"Avrupa ve Asya'nın buluşma noktası",
@@ -244,46 +243,48 @@ const ulkeler = [
     baskent:"Ankara", dil:"Türkçe", para:"Türk lirası (TRY)", kita:"Asya / Avrupa",
     foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Hagia_Sophia_Mars_2013.jpg/960px-Hagia_Sophia_Mars_2013.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/0/06/Istanbul_Hagia_Sophia_IMG_7406_1800.jpg/960px-Istanbul_Hagia_Sophia_IMG_7406_1800.jpg"], pin:{x:70,y:22},
     yerler:[
-      {ad:"Kapadokya", foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/a/a6/Cappadocia_Balloon_Inflating_Wikimedia_Commons.jpg/500px-Cappadocia_Balloon_Inflating_Wikimedia_Commons.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/7/78/Cappadocia_-_G%C3%B6reme.jpg/500px-Cappadocia_-_G%C3%B6reme.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/Goreme_Cappadocia.jpg/500px-Goreme_Cappadocia.jpg"]},
-      {ad:"İstanbul", foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/5/56/Sultan_Ahmed_Mosque_Istanbul_Turkey_retouched.jpg/500px-Sultan_Ahmed_Mosque_Istanbul_Turkey_retouched.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/Hagia_Sophia233msu.jpg/500px-Hagia_Sophia233msu.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Hagia_Sophia_Mars_2013.jpg/500px-Hagia_Sophia_Mars_2013.jpg"]},
-      {ad:"Pamukkale", foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/6/62/Pamukkale_9RB.jpg/500px-Pamukkale_9RB.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/2/26/Pamukkale_12.jpg/500px-Pamukkale_12.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Pamukkale_32.jpg/500px-Pamukkale_32.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/7/78/Pamukkale_panorama_2.jpg/500px-Pamukkale_panorama_2.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/5/53/Pamukkale_Hierapolis_Travertine_pools.JPG/500px-Pamukkale_Hierapolis_Travertine_pools.JPG"]}]},
+      {ad:"Kapadokya", foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/a/a6/Cappadocia_Balloon_Inflating_Wikimedia_Commons.jpg/500px-Cappadocia_Balloon_Inflating_Wikimedia_Commons.jpg"]},
+      {ad:"İstanbul", foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/5/56/Sultan_Ahmed_Mosque_Istanbul_Turkey_retouched.jpg/500px-Sultan_Ahmed_Mosque_Istanbul_Turkey_retouched.jpg"]},
+      {ad:"Pamukkale", foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/6/62/Pamukkale_9RB.jpg/500px-Pamukkale_9RB.jpg"]}]},
   { id:"it", ad:"İtalya", bayrak:bayrak("it"), slogan:"Sanat, tarih ve lezzet ülkesi",
     kisa:"Sanat, tarih ve lezzet ülkesi",
     baskent:"Roma", dil:"İtalyanca", para:"Euro (EUR)", kita:"Avrupa",
-    foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/d/de/Colosseo_2020.jpg/960px-Colosseo_2020.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/5/53/Colosseum_in_Rome%2C_Italy_-_April_2007.jpg/960px-Colosseum_in_Rome%2C_Italy_-_April_2007.jpg"], pin:{x:44,y:14},
+    foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/d/de/Colosseo_2020.jpg/960px-Colosseo_2020.jpg"], pin:{x:44,y:14},
     yerler:[
-      {ad:"Roma", foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Trevi_Fountain%2C_Rome%2C_Italy_2_-_May_2007.jpg/500px-Trevi_Fountain%2C_Rome%2C_Italy_2_-_May_2007.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/d/de/Colosseo_2020.jpg/500px-Colosseo_2020.jpg"]},
-      {ad:"Venedik", foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/5/5f/Canal_Grande_Chiesa_della_Salute_e_Dogana_Venezia.jpg/500px-Canal_Grande_Chiesa_della_Salute_e_Dogana_Venezia.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ae/Grand_Canal_Venice.jpg/500px-Grand_Canal_Venice.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2e/Venice_Grand_Canal.jpg/500px-Venice_Grand_Canal.jpg"]},
-      {ad:"Pisa", foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/6/66/The_Leaning_Tower_of_Pisa_SB.jpeg/500px-The_Leaning_Tower_of_Pisa_SB.jpeg", "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e6/Pisa_Tower.jpg/500px-Pisa_Tower.jpg"]}]},
+      {ad:"Roma", foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Trevi_Fountain%2C_Rome%2C_Italy_2_-_May_2007.jpg/500px-Trevi_Fountain%2C_Rome%2C_Italy_2_-_May_2007.jpg"]},
+      {ad:"Venedik", foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/5/5f/Canal_Grande_Chiesa_della_Salute_e_Dogana_Venezia.jpg/500px-Canal_Grande_Chiesa_della_Salute_e_Dogana_Venezia.jpg"]},
+      {ad:"Pisa", foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/6/66/The_Leaning_Tower_of_Pisa_SB.jpeg/500px-The_Leaning_Tower_of_Pisa_SB.jpeg"]}]},
   { id:"jp", ad:"Japonya", bayrak:bayrak("jp"), slogan:"Gelenek ve teknoloji bir arada",
     kisa:"Gelenek ve teknoloji bir arada",
     baskent:"Tokyo", dil:"Japonca", para:"Yen (JPY)", kita:"Asya",
-    foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/Mount_Fuji_from_Lake_Kawaguchiko.jpg/960px-Mount_Fuji_from_Lake_Kawaguchiko.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/b/ba/Mt._Fuji_from_Lake_Kawaguchi.jpg/960px-Mt._Fuji_from_Lake_Kawaguchi.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Chureito_Pagoda_and_Mount_Fuji.jpg/960px-Chureito_Pagoda_and_Mount_Fuji.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e6/Mount_Fuji_in_the_Evening_Sun_-_Shinsuke_Takahashi.jpg/960px-Mount_Fuji_in_the_Evening_Sun_-_Shinsuke_Takahashi.jpg"], pin:{x:98,y:34},
+    foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/Mount_Fuji_from_Lake_Kawaguchiko.jpg/960px-Mount_Fuji_from_Lake_Kawaguchiko.jpg"], pin:{x:98,y:34},
     yerler:[
-      {ad:"Fuji Dağı", foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/Mount_Fuji_from_Lake_Kawaguchiko.jpg/500px-Mount_Fuji_from_Lake_Kawaguchiko.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/b/ba/Mt._Fuji_from_Lake_Kawaguchi.jpg/500px-Mt._Fuji_from_Lake_Kawaguchi.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Chureito_Pagoda_and_Mount_Fuji.jpg/500px-Chureito_Pagoda_and_Mount_Fuji.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e6/Mount_Fuji_in_the_Evening_Sun_-_Shinsuke_Takahashi.jpg/500px-Mount_Fuji_in_the_Evening_Sun_-_Shinsuke_Takahashi.jpg"]},
-      {ad:"Kyoto", foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/f/f0/Kinkaku-ji_in_November_2016.jpg/500px-Kinkaku-ji_in_November_2016.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/Kinkaku-ji%2C_Kyoto.jpg/500px-Kinkaku-ji%2C_Kyoto.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/Fushimi_Inari_Taisha_Torii.jpg/500px-Fushimi_Inari_Taisha_Torii.jpg"]},
-      {ad:"Tokyo", foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/Skyscrapers_of_Shinjuku_2009_January.jpg/500px-Skyscrapers_of_Shinjuku_2009_January.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Shibuya_Crossing%2C_Tokyo%2C_Japan.jpg/500px-Shibuya_Crossing%2C_Tokyo%2C_Japan.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Tokyo_Skyline.jpg/500px-Tokyo_Skyline.jpg"]}]},
+      {ad:"Fuji Dağı", foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/Mount_Fuji_from_Lake_Kawaguchiko.jpg/500px-Mount_Fuji_from_Lake_Kawaguchiko.jpg"]},
+      {ad:"Kyoto", foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/f/f0/Kinkaku-ji_in_November_2016.jpg/500px-Kinkaku-ji_in_November_2016.jpg"]},
+      {ad:"Tokyo", foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/Skyscrapers_of_Shinjuku_2009_January.jpg/500px-Skyscrapers_of_Shinjuku_2009_January.jpg"]}]},
   { id:"eg", ad:"Mısır", bayrak:bayrak("eg"), slogan:"Antik uygarlıkların ülkesi",
     kisa:"Antik uygarlıkların ülkesi",
     baskent:"Kahire", dil:"Arapça", para:"Mısır poundu (EGP)", kita:"Afrika",
-    foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/All_Gizah_Pyramids.jpg/960px-All_Gizah_Pyramids.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e3/Kheops-Pyramid.jpg/960px-Kheops-Pyramid.jpg"], pin:{x:62,y:40},
+    foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/All_Gizah_Pyramids.jpg/960px-All_Gizah_Pyramids.jpg"], pin:{x:62,y:40},
     yerler:[
-      {ad:"Giza", foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/e/e3/Kheops-Pyramid.jpg/500px-Kheops-Pyramid.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/All_Gizah_Pyramids.jpg/500px-All_Gizah_Pyramids.jpg"]},
-      {ad:"Ebu Simbel", foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/b/bf/Abu_Simbel_Temple_May_30_2007.jpg/500px-Abu_Simbel_Temple_May_30_2007.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/Abu_Simbel%2C_Ramesses_II_temple%2C_front_view.jpg/500px-Abu_Simbel%2C_Ramesses_II_temple%2C_front_view.jpg"]},
-      {ad:"Kahire", foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/Cairo_skyline.jpg/500px-Cairo_skyline.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/3/32/Al-Azhar_Mosque.jpg/500px-Al-Azhar_Mosque.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/4/49/Cairo_from_Tower.jpg/500px-Cairo_from_Tower.jpg"]}]},
+      {ad:"Giza", foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/e/e3/Kheops-Pyramid.jpg/500px-Kheops-Pyramid.jpg"]},
+      {ad:"Ebu Simbel", foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/b/bf/Abu_Simbel_Temple_May_30_2007.jpg/500px-Abu_Simbel_Temple_May_30_2007.jpg"]},
+      {ad:"Kahire", foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/Cairo_skyline.jpg/500px-Cairo_skyline.jpg"]}]},
   { id:"br", ad:"Brezilya", bayrak:bayrak("br"), slogan:"Doğa, müzik ve renkli kültür",
     kisa:"Doğa, müzik ve renkli kültür",
     baskent:"Brasília", dil:"Portekizce", para:"Real (BRL)", kita:"Güney Amerika",
-    foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/a/ae/Christ_on_Corcovado_mountain.JPG/960px-Christ_on_Corcovado_mountain.JPG", "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Cristo_Redentor_-_Rio_de_Janeiro%2C_Brasil.jpg/960px-Cristo_Redentor_-_Rio_de_Janeiro%2C_Brasil.jpg"], pin:{x:10,y:52},
+    foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/a/ae/Christ_on_Corcovado_mountain.JPG/960px-Christ_on_Corcovado_mountain.JPG"], pin:{x:10,y:52},
     yerler:[
-      {ad:"Rio", foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/c/c3/Rio_de_Janeiro_Helicoptero_47_Feb_2006_zoom.jpg/500px-Rio_de_Janeiro_Helicoptero_47_Feb_2006_zoom.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Cristo_Redentor_-_Rio_de_Janeiro%2C_Brasil.jpg/500px-Cristo_Redentor_-_Rio_de_Janeiro%2C_Brasil.jpg"]},
-      {ad:"Iguazu", foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/8/81/Foz_do_Igua%C3%A7u.jpg/500px-Foz_do_Igua%C3%A7u.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Iguazu_Falls_%283%29.JPG/500px-Iguazu_Falls_%283%29.JPG", "https://upload.wikimedia.org/wikipedia/commons/thumb/7/76/Iguazu_Argentina.jpg/500px-Iguazu_Argentina.jpg"]},
-      {ad:"Amazon", foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/Amazon_Rainforest.jpg/500px-Amazon_Rainforest.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bf/Amazon_river_Peru.jpg/500px-Amazon_river_Peru.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Amaz%C3%B4nia.jpg/500px-Amaz%C3%B4nia.jpg"]}]}
+      {ad:"Rio", foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/c/c3/Rio_de_Janeiro_Helicoptero_47_Feb_2006_zoom.jpg/500px-Rio_de_Janeiro_Helicoptero_47_Feb_2006_zoom.jpg"]},
+      {ad:"Iguazu", foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/8/81/Foz_do_Igua%C3%A7u.jpg/500px-Foz_do_Igua%C3%A7u.jpg"]},
+      {ad:"Amazon", foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/Amazon_Rainforest.jpg/500px-Amazon_Rainforest.jpg"]}]}
 ];
 
-/* Seçili ülke ve favoriler. Favoriler tarayıcıda (localStorage) saklanır. */
 let seciliId = "tr";
-let pinEls = {}; // ülke id -> etiket elemanı
+let aktifKita = "hepsi";
+let aktifSira = "varsayilan";
+let aramaMetni = "";
+let pinEls = {};
 let favoriler = [];
 try { favoriler = JSON.parse(localStorage.getItem("favoriler")) || []; } catch (e) { favoriler = []; }
 
@@ -293,10 +294,9 @@ const IKON = {
   para: `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3 3 7 3s7-1.3 7-3v-6"/></svg>`,
   kure: `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>`
 };
-/* ---------- 2) YARDIMCILAR ---------- */
+
 const $ = (id) => document.getElementById(id);
 
-// Resim etiketi: liste verilirse sırayla dener, hiçbiri açılmazsa kendini siler (arkadaki çizim görünür)
 function sonraki(img) {
   const liste = img.dataset.liste.split("|"), i = Number(img.dataset.i) + 1;
   if (i < liste.length) { img.dataset.i = i; img.src = liste[i]; } else img.remove();
@@ -308,9 +308,6 @@ const resim = (src, alt) => {
 
 const seciliUlke = () => ulkeler.find((u) => u.id === seciliId);
 
-/* ---------- 3) EKRANA ÇİZEN FONKSİYONLAR ---------- */
-
-// Dünyanın üstündeki ülke etiketleri (konumlarını aşağıdaki döngü her karede günceller)
 function kureyiCiz() {
   $("pinler").innerHTML = ulkeler.map((u) =>
     `<button class="pin gizli ${u.id === seciliId ? "aktif" : ""}" data-id="${u.id}">${resim(u.bayrak, "")}${u.ad}</button>`
@@ -319,7 +316,6 @@ function kureyiCiz() {
   document.querySelectorAll("#pinler .pin").forEach((el) => (pinEls[el.dataset.id] = el));
 }
 
-// Sağdaki ülke paneli
 function paneliCiz() {
   const u = seciliUlke();
   const ekli = favoriler.includes(u.id);
@@ -342,9 +338,32 @@ function paneliCiz() {
       ${ekli ? "♥ Favorilerimden Çıkar" : "♡ Favorilerime Ekle"}</button>`;
 }
 
-// Alttaki popüler ülkeler
+/* ARAMA + FİLTRELEME + SIRALAMA UYGULANMIŞ KART LİSTESİ */
 function kartlariCiz() {
-  $("kartlar").innerHTML = ulkeler.map((u) => `
+  let sonuc = [...ulkeler];
+
+  if (aktifKita !== "hepsi") {
+    sonuc = sonuc.filter((u) => u.kita.includes(aktifKita));
+  }
+  if (aramaMetni) {
+    sonuc = sonuc.filter((u) =>
+      u.ad.toLocaleLowerCase("tr").includes(aramaMetni) ||
+      u.baskent.toLocaleLowerCase("tr").includes(aramaMetni) ||
+      u.kita.toLocaleLowerCase("tr").includes(aramaMetni)
+    );
+  }
+  if (aktifSira === "az") {
+    sonuc.sort((a, b) => a.ad.localeCompare(b.ad, "tr"));
+  } else if (aktifSira === "za") {
+    sonuc.sort((a, b) => b.ad.localeCompare(a.ad, "tr"));
+  }
+
+  if (!sonuc.length) {
+    $("kartlar").innerHTML = `<div class="sonuc-yok">Aramanıza veya seçtiğiniz filtreye uygun ülke bulunamadı.</div>`;
+    return;
+  }
+
+  $("kartlar").innerHTML = sonuc.map((u) => `
     <button class="kart ${u.id === seciliId ? "aktif" : ""}" data-id="${u.id}">
       <div class="gorsel" style="${arka(SAHNE_ULKE[u.id])}">${resim(u.foto, u.ad)}</div>
       <div class="kart-alt">
@@ -353,7 +372,6 @@ function kartlariCiz() {
       </div></button>`).join("");
 }
 
-// Favoriler listesi
 function favleriCiz() {
   $("favListe").innerHTML = favoriler.length
     ? favoriler.map((id) => {
@@ -365,8 +383,6 @@ function favleriCiz() {
 
 function hepsiniCiz() { kureyiCiz(); paneliCiz(); kartlariCiz(); favleriCiz(); }
 
-/* ---------- 4) OLAYLAR ---------- */
-// Tek dinleyici: pin, kart veya favori butonuna tıklanınca çalışır (event delegation)
 document.addEventListener("click", (e) => {
   const secim = e.target.closest("[data-id]");
   if (secim) { seciliId = secim.dataset.id; hepsiniCiz(); ulkeyeDon(seciliId); return; }
@@ -380,45 +396,57 @@ document.addEventListener("click", (e) => {
   }
 });
 
-// Arama kutusu: yazdıkça ülke adını arar ve bulduğunu seçer
+// Arama olayı
 $("ara").addEventListener("input", (e) => {
-  const aranan = e.target.value.trim().toLocaleLowerCase("tr");
-  if (!aranan) return;
-  const bulunan = ulkeler.find((u) => u.ad.toLocaleLowerCase("tr").startsWith(aranan));
-  if (bulunan) { seciliId = bulunan.id; hepsiniCiz(); ulkeyeDon(seciliId); }
+  aramaMetni = e.target.value.trim().toLocaleLowerCase("tr");
+  kartlariCiz();
+  if (aramaMetni) {
+    const bulunan = ulkeler.find((u) =>
+      u.ad.toLocaleLowerCase("tr").includes(aramaMetni) ||
+      u.baskent.toLocaleLowerCase("tr").includes(aramaMetni)
+    );
+    if (bulunan) { seciliId = bulunan.id; kureyiCiz(); paneliCiz(); ulkeyeDon(seciliId); }
+  }
 });
 
-/* ---------- DÖNEN DÜNYA ----------
-   Hiçbir dış kütüphane kullanmadan, <canvas> üzerine küreyi kendimiz çiziyoruz.
-   Mantık: ekrandaki her piksel için "bu piksel kürenin hangi enlem/boylamına denk geliyor?"
-   hesaplanır ve dünya haritasından o noktanın rengi alınır (ortografik izdüşüm).
-   - Fareyle (veya parmakla) sürükleyince küre döner.
-   - Bir ülkeye tıklayınca küre o ülkeyi öne getirecek şekilde döner.
-   - Ülke etiketleri enlem/boylamdan hesaplanır, arka tarafta kalınca gizlenir.
-   - 4 saniye dokunulmazsa küre kendi kendine yavaşça döner. */
-const KONUM = { tr:[39,35], it:[42.5,12.5], jp:[36,138], eg:[26,30], br:[-10,-52] }; // [enlem, boylam]
+// Kıta filtresi ve sıralama olayları
+$("kitaFiltre").addEventListener("change", (e) => {
+  aktifKita = e.target.value;
+  kartlariCiz();
+});
+$("siralaSelect").addEventListener("change", (e) => {
+  aktifSira = e.target.value;
+  kartlariCiz();
+});
+$("tumunu").addEventListener("click", (e) => {
+  e.preventDefault();
+  aktifKita = "hepsi";
+  aktifSira = "varsayilan";
+  aramaMetni = "";
+  $("kitaFiltre").value = "hepsi";
+  $("siralaSelect").value = "varsayilan";
+  $("ara").value = "";
+  kartlariCiz();
+});
+
+/* ---------- DÖNEN DÜNYA ---------- */
+const KONUM = { tr:[39,35], it:[42.5,12.5], jp:[36,138], eg:[26,30], br:[-10,-52] };
 const D2R = Math.PI / 180;
-const BOYUT = 440;                         // çizim çözünürlüğü (piksel)
-const DOKU_W = 1024, DOKU_H = 512;         // harita dokusu boyutu
-let rx = 0.5, ry = -(35 + 90) * D2R;       // başlangıçta Türkiye önde
+const BOYUT = 440;
+const DOKU_W = 1024, DOKU_H = 512;
+let rx = 0.5, ry = -(35 + 90) * D2R;
 let hedef = null, surukleme = false, onceki = {x:0, y:0}, sonEtkilesim = Date.now();
 let dokuVeri = null, cizCtx = null, resimVeri = null, resim32 = null;
-let pikseller = null;                      // küre içindeki piksellerin hazır hesapları
+let pikseller = null;
 
-// Enlem/boylamı küre üzerindeki 3B noktaya çevirir
 function noktaHesapla(enlem, boylam) {
   const phi = (90 - enlem) * D2R, theta = (boylam + 180) * D2R;
   return { x: -Math.sin(phi) * Math.cos(theta), y: Math.cos(phi), z: Math.sin(phi) * Math.sin(theta) };
 }
-
-// Seçilen ülkeyi öne getirmek için hedef dönüş açısını ayarlar
 function ulkeyeDon(id) {
   const k = KONUM[id]; if (!k) return;
   hedef = { ry: -(k[1] + 90) * D2R, rx: k[0] * D2R * 0.8 };
 }
-
-// Dünya haritası yedeği: kıtalar [boylam, enlem] noktalarıyla çizilir (basitleştirilmiş).
-// NASA fotoğrafı yüklenemese bile dünya kıtalarıyla görünür.
 const KITALAR = {
   kuzeyAmerika: [[-168,66],[-162,70],[-140,70],[-125,70],[-110,73],[-95,72],[-82,68],[-80,63],[-94,58],[-92,52],[-82,52],[-78,58],[-70,60],[-62,57],[-56,52],[-66,45],[-70,42],[-76,38],[-76,35],[-81,31],[-80,26],[-82,28],[-85,30],[-90,29],[-97,27],[-97,22],[-92,18],[-88,21],[-87,16],[-83,10],[-79,9],[-83,8],[-86,12],[-92,15],[-105,20],[-110,24],[-112,30],[-117,32],[-121,35],[-124,40],[-124,48],[-130,54],[-140,60],[-152,59],[-165,55],[-158,58]],
   guneyAmerika: [[-80,9],[-72,12],[-62,10],[-52,5],[-50,0],[-44,-2],[-35,-6],[-39,-15],[-41,-22],[-48,-26],[-53,-34],[-58,-38],[-62,-40],[-65,-45],[-68,-52],[-72,-54],[-75,-48],[-73,-38],[-71,-30],[-70,-18],[-76,-14],[-81,-5],[-80,0],[-77,8]],
@@ -433,12 +461,12 @@ const KITALAR = {
   madagaskar: [[44,-25],[48,-25],[50,-15],[47,-13],[44,-17]],
   borneo: [[109,1],[117,7],[119,1],[116,-4],[110,-3]]
 };
-const COLLER = [   // çöller
+const COLLER = [
   [[-12,27],[10,30],[30,30],[33,22],[20,16],[0,17],[-12,20]],
   [[36,28],[48,29],[56,25],[52,16],[43,14],[38,22]],
   [[114,-24],[132,-22],[136,-30],[122,-32]]
 ];
-const BUZLAR = [   // buzullar
+const BUZLAR = [
   [[-55,60],[-45,60],[-20,70],[-20,80],[-40,83],[-60,82],[-70,78],[-55,70]],
   [[-180,-72],[180,-72],[180,-90],[-180,-90]]
 ];
@@ -466,12 +494,10 @@ function yedekDokuCiz() {
   dokuVeri = g.getImageData(0, 0, DOKU_W, DOKU_H).data;
 }
 
-// NASA Blue Marble haritasını (Wikimedia Commons) yükler. Olmazsa yedek doku kalır.
 function haritaYukle() {
   const adaylar = [
     "https://upload.wikimedia.org/wikipedia/commons/c/cd/Land_ocean_ice_2048.jpg",
-    "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/Whole_world_-_land_and_oceans.jpg/1920px-Whole_world_-_land_and_oceans.jpg",
-    "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/Whole_world_-_land_and_oceans.jpg/1280px-Whole_world_-_land_and_oceans.jpg"
+    "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/Whole_world_-_land_and_oceans.jpg/1920px-Whole_world_-_land_and_oceans.jpg"
   ];
   (function dene(i) {
     if (i >= adaylar.length) return;
@@ -482,7 +508,7 @@ function haritaYukle() {
         const c = document.createElement("canvas"); c.width = DOKU_W; c.height = DOKU_H;
         const g = c.getContext("2d");
         g.drawImage(img, 0, 0, DOKU_W, DOKU_H);
-        dokuVeri = g.getImageData(0, 0, DOKU_W, DOKU_H).data;   // izin yoksa hata verir
+        dokuVeri = g.getImageData(0, 0, DOKU_W, DOKU_H).data;
       } catch (e) { dene(i + 1); }
     };
     img.onerror = () => dene(i + 1);
@@ -490,7 +516,6 @@ function haritaYukle() {
   })(0);
 }
 
-// Küre içindeki her piksel için ekran koordinatı ve ışık değerini bir kez hesapla
 function pikselleriHazirla() {
   const n = BOYUT, liste = [];
   for (let py = 0; py < n; py++) {
@@ -498,21 +523,19 @@ function pikselleriHazirla() {
       const x = (px + 0.5) / n * 2 - 1, y = 1 - (py + 0.5) / n * 2, d = x * x + y * y;
       if (d >= 1) continue;
       const z = Math.sqrt(1 - d);
-      const isik = Math.max(0, x * -0.4 + y * 0.35 + z * 0.85);   // ışık sol üstten
-      const kenar = 1 - Math.pow(1 - z, 3) * 0.5;                    // kenarlarda hafif kararma
+      const isik = Math.max(0, x * -0.4 + y * 0.35 + z * 0.85);
+      const kenar = 1 - Math.pow(1 - z, 3) * 0.5;
       liste.push({ i: py * n + px, x, y, z, s: (0.4 + 0.75 * isik) * kenar });
     }
   }
   pikseller = liste;
 }
 
-// Küreyi mevcut dönüş açılarına göre çizer
 function kureyiBoya() {
-  const n = BOYUT, sx = Math.sin(rx), cx = Math.cos(rx), sy = Math.sin(ry), cy = Math.cos(ry);
+  const sx = Math.sin(rx), cx = Math.cos(rx), sy = Math.sin(ry), cy = Math.cos(ry);
   resim32.fill(0);
   for (let k = 0; k < pikseller.length; k++) {
     const p = pikseller[k];
-    // ekran noktasını dönüşün tersiyle kürenin kendi koordinatına çevir
     const y1 = p.y * cx + p.z * sx, z1 = -p.y * sx + p.z * cx;
     const x2 = p.x * cy - z1 * sy, z2 = p.x * sy + z1 * cy;
     let theta = Math.atan2(z2, -x2); if (theta < 0) theta += 2 * Math.PI;
@@ -524,29 +547,27 @@ function kureyiBoya() {
   cizCtx.putImageData(resimVeri, 0, 0);
 }
 
-// Etiketleri dünyanın üstündeki doğru yere koyar, arkada kalanları gizler
 function etiketleriKonumla() {
   const w = $("kure").clientWidth, sx = Math.sin(rx), cx = Math.cos(rx), sy = Math.sin(ry), cy = Math.cos(ry);
   for (const id in KONUM) {
     const el = pinEls[id]; if (!el) continue;
     const p = noktaHesapla(KONUM[id][0], KONUM[id][1]);
-    const x1 = p.x * cy + p.z * sy, z1 = -p.x * sy + p.z * cy;       // önce yatay dönüş
-    const y2 = p.y * cx - z1 * sx, z2 = p.y * sx + z1 * cx;          // sonra eğim
+    const x1 = p.x * cy + p.z * sy, z1 = -p.x * sy + p.z * cy;
+    const y2 = p.y * cx - z1 * sx, z2 = p.y * sx + z1 * cx;
     el.style.left = (x1 * 0.5 + 0.5) * w + "px";
     el.style.top = (-y2 * 0.5 + 0.5) * w + "px";
-    el.classList.toggle("gizli", z2 < 0.15);                         // arka yüzdeki ülkeleri gizle
+    el.classList.toggle("gizli", z2 < 0.15);
   }
 }
 
-// Her karede çalışır
 function dongu() {
   requestAnimationFrame(dongu);
-  if (hedef && !surukleme) {                       // seçilen ülkeye yumuşak geçiş
+  if (hedef && !surukleme) {
     let d = hedef.ry - ry; d = Math.atan2(Math.sin(d), Math.cos(d));
     ry += d * 0.08; rx += (hedef.rx - rx) * 0.08;
     if (Math.abs(d) < 0.002 && Math.abs(hedef.rx - rx) < 0.002) hedef = null;
   } else if (!surukleme && Date.now() - sonEtkilesim > 4000) {
-    ry += 0.002;                                   // boşta kalınca yavaş dön
+    ry += 0.002;
   }
   kureyiBoya();
   etiketleriKonumla();
@@ -562,7 +583,6 @@ function dunyayiBaslat() {
   haritaYukle();
   pikselleriHazirla();
 
-  // Sürükleyerek döndürme (fare ve dokunmatik)
   cv.addEventListener("pointerdown", (e) => { surukleme = true; hedef = null; onceki = {x:e.clientX, y:e.clientY}; cv.setPointerCapture(e.pointerId); });
   cv.addEventListener("pointermove", (e) => {
     if (!surukleme) return;
@@ -578,9 +598,8 @@ function dunyayiBaslat() {
   dongu();
 }
 
-// Başlangıç
 hepsiniCiz();
-try { dunyayiBaslat(); } catch (hata) { console.error("Dünya başlatılamadı:", hata); } // dünya bozulsa bile sayfanın geri kalanı çalışsın
+try { dunyayiBaslat(); } catch (hata) { console.error("Dünya başlatılamadı:", hata); }
 </script>
 </body>
 </html>
