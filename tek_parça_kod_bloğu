@@ -15,7 +15,7 @@ body{background:var(--bg);color:var(--yazi);font-family:"Segoe UI",system-ui,Ari
 a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 
-/* Resim kutuları: görsel yüklenmezse arkadaki renk geçişi görünür */
+/* Resim kutuları */
 .gorsel{position:relative;overflow:hidden;background:linear-gradient(135deg,#1b4a6e,#0b2036)}
 .gorsel img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 
@@ -42,8 +42,6 @@ h1 em{font-style:normal;color:var(--turkuaz)}
 .kure{position:relative;width:min(520px,100%);aspect-ratio:1;margin:0 auto;border-radius:50%;
   background:radial-gradient(circle at 35% 30%,#4aa3d9,#1d5f9c 45%,#06152b);
   box-shadow:0 0 70px rgba(40,150,255,.55),0 0 0 1px rgba(120,200,255,.35)}
-.kure .zemin{position:absolute;inset:0;border-radius:50%;overflow:hidden}
-.kure .zemin img{width:118%;height:118%;margin:-9% 0 0 -9%;object-fit:cover}
 .pin{position:absolute;display:flex;align-items:center;gap:6px;background:#07182b;border:1px solid #1e4466;border-radius:22px;padding:4px 12px 4px 5px;font-size:.85rem;font-weight:600;transform:translate(-50%,-50%);white-space:nowrap}
 .pin img{width:22px;height:22px;border-radius:50%;object-fit:cover}
 .pin::after{content:"";position:absolute;left:50%;bottom:-9px;width:10px;height:10px;background:#fff;border-radius:50% 50% 50% 0;transform:translateX(-50%) rotate(-45deg);border:2px solid #2a6ea6}
@@ -65,10 +63,26 @@ h1 em{font-style:normal;color:var(--turkuaz)}
 .bilgi span{color:var(--turkuaz);font-size:1.3rem}
 .panel h4{margin-bottom:10px}
 .yerler{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.yer-kart{text-align:left;transition:transform .2s}
+.yer-kart:hover{transform:translateY(-3px)}
+.yer-kart:hover .gorsel{outline:2px solid var(--turkuaz)}
 .yerler .gorsel{height:68px;border-radius:8px}
 .yerler small{display:block;margin-top:4px;font-size:.82rem}
 .fav-btn{width:100%;background:var(--turkuaz);color:#032420;font-weight:700;border-radius:26px;padding:12px}
 .fav-btn.ekli{background:transparent;color:var(--turkuaz);border:1px solid var(--turkuaz)}
+
+/* ===== YENİ KULLANICI ETKİLEŞİMİ: GEZİLECEK YER DETAY MODALI ===== */
+.modal-arka{position:fixed;inset:0;background:rgba(3,10,22,.78);backdrop-filter:blur(4px);display:none;place-items:center;z-index:100;padding:16px}
+.modal-arka.acik{display:grid}
+.modal-kutu{background:var(--panel);border:1px solid var(--turkuaz);border-radius:18px;max-width:440px;width:100%;padding:20px;position:relative;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.modal-kapat{position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:50%;background:var(--kutu);border:1px solid var(--cizgi);display:grid;place-items:center}
+.modal-kutu .gorsel{height:160px;border-radius:12px;margin-bottom:14px}
+.modal-kutu h3{font-size:1.4rem;color:var(--turkuaz);margin-bottom:6px}
+.modal-kutu p{color:#d0dcea;font-size:.92rem;margin-bottom:14px}
+.not-form{display:flex;gap:8px;margin-top:8px}
+.not-form input{flex:1;background:var(--kutu);border:1px solid var(--cizgi);border-radius:10px;padding:9px 12px;color:var(--yazi);font-size:.9rem}
+.not-form button{background:var(--turkuaz);color:#032420;font-weight:700;border-radius:10px;padding:0 16px}
+.kayitli-not{margin-top:10px;padding:10px 12px;background:var(--kutu);border-left:3px solid var(--turkuaz);border-radius:8px;font-size:.88rem;color:#e4eef8}
 
 /* ===== POPÜLER ÜLKELER & FİLTRE/SIRALAMA ===== */
 .populer{padding:20px 4% 40px}
@@ -104,7 +118,7 @@ h1 em{font-style:normal;color:var(--turkuaz)}
   .hero{grid-template-columns:1fr}.kartlar{grid-template-columns:repeat(2,1fr)}
 }
 
-/* ===== DÖNEN DÜNYA (sürükleyerek döner) ===== */
+/* ===== DÖNEN DÜNYA ===== */
 .kure canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;cursor:grab;touch-action:none}
 .kure canvas:active{cursor:grabbing}
 #pinler{position:absolute;inset:0;pointer-events:none}
@@ -116,11 +130,7 @@ h1 em{font-style:normal;color:var(--turkuaz)}
 .tekerlek{animation:tekerlek 1.6s ease-in-out infinite}
 @keyframes tekerlek{0%,100%{transform:translateY(0);opacity:1}50%{transform:translateY(6px);opacity:.3}}
 @media(prefers-reduced-motion:reduce){.tekerlek{animation:none}}
-
-/* Çizilmiş manzara arka planı */
 .gorsel{background-size:cover;background-position:center}
-
-/* Ekran görüntüsüne yaklaştırma: logo küresi, ikonlar */
 .logo-ikon{width:42px;height:42px;border-radius:50%;display:inline-block;font-size:0;
   background:radial-gradient(circle at 35% 30%,#8fd0ff,#2a78b8 50%,#06152b);box-shadow:0 0 14px rgba(70,170,255,.6)}
 .bilgi span{display:grid;place-items:center}
@@ -143,7 +153,6 @@ h1 em{font-style:normal;color:var(--turkuaz)}
   </header>
 
   <main id="ana">
-    <!-- ANA BÖLÜM: sol yazı / orta dünya / sağ ülke paneli -->
     <section class="hero">
       <div class="sol">
         <span class="rozet">🧭 DÜNYAYI KEŞFET</span>
@@ -168,7 +177,6 @@ h1 em{font-style:normal;color:var(--turkuaz)}
       <aside class="panel" id="panel" aria-live="polite"></aside>
     </section>
 
-    <!-- POPÜLER ÜLKELER (FİLTRELEME VE SIRALAMA EKLENDİ) -->
     <section class="populer" id="populer">
       <div class="baslik-satir">
         <h2>📍 Popüler Ülkeler</h2>
@@ -191,12 +199,16 @@ h1 em{font-style:normal;color:var(--turkuaz)}
       <div class="kartlar" id="kartlar"></div>
     </section>
 
-    <!-- FAVORİLER -->
     <section class="favler" id="favler">
       <h2>♥ Favorilerim</h2>
       <ul id="favListe"></ul>
     </section>
   </main>
+
+  <!-- YENİ KULLANICI ETKİLEŞİMİ: GEZİLECEK YER DETAY & SEYAHAT NOTU MODALI -->
+  <div class="modal-arka" id="yerModal" role="dialog" aria-modal="true">
+    <div class="modal-kutu" id="modalIcerik"></div>
+  </div>
 
   <script>
 const svgUri = (s) => "data:image/svg+xml;utf8," + encodeURIComponent(s);
@@ -241,43 +253,43 @@ const ulkeler = [
   { id:"tr", ad:"Türkiye", bayrak:bayrak("tr"), slogan:"Avrupa ve Asya'nın buluşma noktası",
     kisa:"Tarih, doğa ve kültürün buluşma noktası",
     baskent:"Ankara", dil:"Türkçe", para:"Türk lirası (TRY)", kita:"Asya / Avrupa",
-    foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Hagia_Sophia_Mars_2013.jpg/960px-Hagia_Sophia_Mars_2013.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/0/06/Istanbul_Hagia_Sophia_IMG_7406_1800.jpg/960px-Istanbul_Hagia_Sophia_IMG_7406_1800.jpg"], pin:{x:70,y:22},
+    foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Hagia_Sophia_Mars_2013.jpg/960px-Hagia_Sophia_Mars_2013.jpg"], pin:{x:70,y:22},
     yerler:[
-      {ad:"Kapadokya", foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/a/a6/Cappadocia_Balloon_Inflating_Wikimedia_Commons.jpg/500px-Cappadocia_Balloon_Inflating_Wikimedia_Commons.jpg"]},
-      {ad:"İstanbul", foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/5/56/Sultan_Ahmed_Mosque_Istanbul_Turkey_retouched.jpg/500px-Sultan_Ahmed_Mosque_Istanbul_Turkey_retouched.jpg"]},
-      {ad:"Pamukkale", foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/6/62/Pamukkale_9RB.jpg/500px-Pamukkale_9RB.jpg"]}]},
+      {ad:"Kapadokya", aciklama:"Peri bacaları ve sıcak hava balonlarıyla ünlü eşsiz vadi.", foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/a/a6/Cappadocia_Balloon_Inflating_Wikimedia_Commons.jpg/500px-Cappadocia_Balloon_Inflating_Wikimedia_Commons.jpg"]},
+      {ad:"İstanbul", aciklama:"İki kıtayı birleştiren tarihi yarımada ve Boğaziçi manzarası.", foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/5/56/Sultan_Ahmed_Mosque_Istanbul_Turkey_retouched.jpg/500px-Sultan_Ahmed_Mosque_Istanbul_Turkey_retouched.jpg"]},
+      {ad:"Pamukkale", aciklama:"Bembeyaz traverten terasları ve antik Hierapolis kenti.", foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/6/62/Pamukkale_9RB.jpg/500px-Pamukkale_9RB.jpg"]}]},
   { id:"it", ad:"İtalya", bayrak:bayrak("it"), slogan:"Sanat, tarih ve lezzet ülkesi",
     kisa:"Sanat, tarih ve lezzet ülkesi",
     baskent:"Roma", dil:"İtalyanca", para:"Euro (EUR)", kita:"Avrupa",
     foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/d/de/Colosseo_2020.jpg/960px-Colosseo_2020.jpg"], pin:{x:44,y:14},
     yerler:[
-      {ad:"Roma", foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Trevi_Fountain%2C_Rome%2C_Italy_2_-_May_2007.jpg/500px-Trevi_Fountain%2C_Rome%2C_Italy_2_-_May_2007.jpg"]},
-      {ad:"Venedik", foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/5/5f/Canal_Grande_Chiesa_della_Salute_e_Dogana_Venezia.jpg/500px-Canal_Grande_Chiesa_della_Salute_e_Dogana_Venezia.jpg"]},
-      {ad:"Pisa", foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/6/66/The_Leaning_Tower_of_Pisa_SB.jpeg/500px-The_Leaning_Tower_of_Pisa_SB.jpeg"]}]},
+      {ad:"Roma", aciklama:"Kolezyum ve antik meydanlarıyla açık hava müzesi.", foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Trevi_Fountain%2C_Rome%2C_Italy_2_-_May_2007.jpg/500px-Trevi_Fountain%2C_Rome%2C_Italy_2_-_May_2007.jpg"]},
+      {ad:"Venedik", aciklama:"Kanalları, gondolları ve tarihi köprüleriyle su şehri.", foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/5/5f/Canal_Grande_Chiesa_della_Salute_e_Dogana_Venezia.jpg/500px-Canal_Grande_Chiesa_della_Salute_e_Dogana_Venezia.jpg"]},
+      {ad:"Pisa", aciklama:"Dünyaca ünlü eğik çan kulesiyle bilinen tarihi meydan.", foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/6/66/The_Leaning_Tower_of_Pisa_SB.jpeg/500px-The_Leaning_Tower_of_Pisa_SB.jpeg"]}]},
   { id:"jp", ad:"Japonya", bayrak:bayrak("jp"), slogan:"Gelenek ve teknoloji bir arada",
     kisa:"Gelenek ve teknoloji bir arada",
     baskent:"Tokyo", dil:"Japonca", para:"Yen (JPY)", kita:"Asya",
     foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/Mount_Fuji_from_Lake_Kawaguchiko.jpg/960px-Mount_Fuji_from_Lake_Kawaguchiko.jpg"], pin:{x:98,y:34},
     yerler:[
-      {ad:"Fuji Dağı", foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/Mount_Fuji_from_Lake_Kawaguchiko.jpg/500px-Mount_Fuji_from_Lake_Kawaguchiko.jpg"]},
-      {ad:"Kyoto", foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/f/f0/Kinkaku-ji_in_November_2016.jpg/500px-Kinkaku-ji_in_November_2016.jpg"]},
-      {ad:"Tokyo", foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/Skyscrapers_of_Shinjuku_2009_January.jpg/500px-Skyscrapers_of_Shinjuku_2009_January.jpg"]}]},
+      {ad:"Fuji Dağı", aciklama:"Japonya'nın en yüksek zirvesi ve simgesel yanardağı.", foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/Mount_Fuji_from_Lake_Kawaguchiko.jpg/500px-Mount_Fuji_from_Lake_Kawaguchiko.jpg"]},
+      {ad:"Kyoto", aciklama:"Geleneksel tapınaklar, zen bahçeleri ve bambu ormanları.", foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/f/f0/Kinkaku-ji_in_November_2016.jpg/500px-Kinkaku-ji_in_November_2016.jpg"]},
+      {ad:"Tokyo", aciklama:"Modern gökdelenler ve neon ışıklarıyla hareketli başkent.", foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/Skyscrapers_of_Shinjuku_2009_January.jpg/500px-Skyscrapers_of_Shinjuku_2009_January.jpg"]}]},
   { id:"eg", ad:"Mısır", bayrak:bayrak("eg"), slogan:"Antik uygarlıkların ülkesi",
     kisa:"Antik uygarlıkların ülkesi",
     baskent:"Kahire", dil:"Arapça", para:"Mısır poundu (EGP)", kita:"Afrika",
     foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/All_Gizah_Pyramids.jpg/960px-All_Gizah_Pyramids.jpg"], pin:{x:62,y:40},
     yerler:[
-      {ad:"Giza", foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/e/e3/Kheops-Pyramid.jpg/500px-Kheops-Pyramid.jpg"]},
-      {ad:"Ebu Simbel", foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/b/bf/Abu_Simbel_Temple_May_30_2007.jpg/500px-Abu_Simbel_Temple_May_30_2007.jpg"]},
-      {ad:"Kahire", foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/Cairo_skyline.jpg/500px-Cairo_skyline.jpg"]}]},
+      {ad:"Giza", aciklama:"Antik dünyanın yedi harikasından biri olan büyük piramitler.", foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/e/e3/Kheops-Pyramid.jpg/500px-Kheops-Pyramid.jpg"]},
+      {ad:"Ebu Simbel", aciklama:"Kayalara oyulmuş görkemli antik firavun tapınakları.", foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/b/bf/Abu_Simbel_Temple_May_30_2007.jpg/500px-Abu_Simbel_Temple_May_30_2007.jpg"]},
+      {ad:"Kahire", aciklama:"Nil Nehri kıyısında tarihi çarşılar ve müzeler şehri.", foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/Cairo_skyline.jpg/500px-Cairo_skyline.jpg"]}]},
   { id:"br", ad:"Brezilya", bayrak:bayrak("br"), slogan:"Doğa, müzik ve renkli kültür",
     kisa:"Doğa, müzik ve renkli kültür",
     baskent:"Brasília", dil:"Portekizce", para:"Real (BRL)", kita:"Güney Amerika",
     foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/a/ae/Christ_on_Corcovado_mountain.JPG/960px-Christ_on_Corcovado_mountain.JPG"], pin:{x:10,y:52},
     yerler:[
-      {ad:"Rio", foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/c/c3/Rio_de_Janeiro_Helicoptero_47_Feb_2006_zoom.jpg/500px-Rio_de_Janeiro_Helicoptero_47_Feb_2006_zoom.jpg"]},
-      {ad:"Iguazu", foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/8/81/Foz_do_Igua%C3%A7u.jpg/500px-Foz_do_Igua%C3%A7u.jpg"]},
-      {ad:"Amazon", foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/Amazon_Rainforest.jpg/500px-Amazon_Rainforest.jpg"]}]}
+      {ad:"Rio", aciklama:"Corcovado Tepesi ve ünlü sahilleriyle enerjik kıyı şehri.", foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/c/c3/Rio_de_Janeiro_Helicoptero_47_Feb_2006_zoom.jpg/500px-Rio_de_Janeiro_Helicoptero_47_Feb_2006_zoom.jpg"]},
+      {ad:"Iguazu", aciklama:"Tropik ormanların ortasında yüzlerce dev şelale.", foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/8/81/Foz_do_Igua%C3%A7u.jpg/500px-Foz_do_Igua%C3%A7u.jpg"]},
+      {ad:"Amazon", aciklama:"Dünyanın en büyük yağmur ormanı ve biyolojik çeşitliliği.", foto:["https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/Amazon_Rainforest.jpg/500px-Amazon_Rainforest.jpg"]}]}
 ];
 
 let seciliId = "tr";
@@ -286,7 +298,9 @@ let aktifSira = "varsayilan";
 let aramaMetni = "";
 let pinEls = {};
 let favoriler = [];
+let geziNotlari = {};
 try { favoriler = JSON.parse(localStorage.getItem("favoriler")) || []; } catch (e) { favoriler = []; }
+try { geziNotlari = JSON.parse(localStorage.getItem("geziNotlari")) || {}; } catch (e) { geziNotlari = {}; }
 
 const IKON = {
   bina: `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 9l9-5 9 5M5 9v9M9 9v9M15 9v9M19 9v9M3 20h18"/></svg>`,
@@ -331,20 +345,37 @@ function paneliCiz() {
       <div><span>${IKON.para}</span><p><small>Para birimi</small>${u.para}</p></div>
       <div><span>${IKON.kure}</span><p><small>Kıta</small>${u.kita}</p></div>
     </div>
-    <h4><span class="yildiz">★</span> Gezilecek Yerler</h4>
-    <div class="yerler">${u.yerler.map((y) =>
-      `<div><div class="gorsel" style="${arka(SAHNE_YER[y.ad])}">${resim(y.foto, y.ad)}</div><small>${y.ad}</small></div>`).join("")}</div>
+    <h4><span class="yildiz">★</span> Gezilecek Yerler <small style="color:var(--soluk);font-weight:400;font-size:.78rem">(detay için tıkla)</small></h4>
+    <div class="yerler">${u.yerler.map((y, idx) =>
+      `<button class="yer-kart" data-yer-idx="${idx}"><div class="gorsel" style="${arka(SAHNE_YER[y.ad])}">${resim(y.foto, y.ad)}</div><small>${y.ad} ${geziNotlari[y.ad] ? "📝" : ""}</small></button>`).join("")}</div>
     <button class="fav-btn ${ekli ? "ekli" : ""}" data-fav="${u.id}">
       ${ekli ? "♥ Favorilerimden Çıkar" : "♡ Favorilerime Ekle"}</button>`;
 }
 
-/* ARAMA + FİLTRELEME + SIRALAMA UYGULANMIŞ KART LİSTESİ */
+/* YENİ KULLANICI ETKİLEŞİMİ: GEZİLECEK YER MODALI AÇMA & NOT KAYDETME */
+function yerModaliAc(idx) {
+  const u = seciliUlke();
+  const y = u.yerler[idx];
+  if (!y) return;
+  const mevcutNot = geziNotlari[y.ad] || "";
+  $("modalIcerik").innerHTML = `
+    <button class="modal-kapat" id="modalKapatBtn" aria-label="Kapat">✕</button>
+    <div class="gorsel" style="${arka(SAHNE_YER[y.ad])}">${resim(y.foto, y.ad)}</div>
+    <h3>${y.ad} (${u.ad})</h3>
+    <p>${y.aciklama}</p>
+    <label style="font-size:.82rem;color:var(--soluk)">Bu yer için seyahat notun:</label>
+    <div class="not-form">
+      <input id="notInput" type="text" placeholder="Örn: Gün doğumunda balon turu yapılacak..." value="${mevcutNot.replace(/"/g, "&quot;")}">
+      <button id="notKaydetBtn" data-yer-ad="${y.ad}">Kaydet</button>
+    </div>
+    ${mevcutNot ? `<div class="kayitli-not">📌 <b>Kayıtlı Notun:</b> ${mevcutNot}</div>` : ""}
+  `;
+  $("yerModal").classList.add("acik");
+}
+
 function kartlariCiz() {
   let sonuc = [...ulkeler];
-
-  if (aktifKita !== "hepsi") {
-    sonuc = sonuc.filter((u) => u.kita.includes(aktifKita));
-  }
+  if (aktifKita !== "hepsi") sonuc = sonuc.filter((u) => u.kita.includes(aktifKita));
   if (aramaMetni) {
     sonuc = sonuc.filter((u) =>
       u.ad.toLocaleLowerCase("tr").includes(aramaMetni) ||
@@ -352,11 +383,8 @@ function kartlariCiz() {
       u.kita.toLocaleLowerCase("tr").includes(aramaMetni)
     );
   }
-  if (aktifSira === "az") {
-    sonuc.sort((a, b) => a.ad.localeCompare(b.ad, "tr"));
-  } else if (aktifSira === "za") {
-    sonuc.sort((a, b) => b.ad.localeCompare(a.ad, "tr"));
-  }
+  if (aktifSira === "az") sonuc.sort((a, b) => a.ad.localeCompare(b.ad, "tr"));
+  else if (aktifSira === "za") sonuc.sort((a, b) => b.ad.localeCompare(a.ad, "tr"));
 
   if (!sonuc.length) {
     $("kartlar").innerHTML = `<div class="sonuc-yok">Aramanıza veya seçtiğiniz filtreye uygun ülke bulunamadı.</div>`;
@@ -384,6 +412,25 @@ function favleriCiz() {
 function hepsiniCiz() { kureyiCiz(); paneliCiz(); kartlariCiz(); favleriCiz(); }
 
 document.addEventListener("click", (e) => {
+  const yerKart = e.target.closest("[data-yer-idx]");
+  if (yerKart) { yerModaliAc(Number(yerKart.dataset.yerIdx)); return; }
+
+  if (e.target.id === "modalKapatBtn" || e.target.id === "yerModal") {
+    $("yerModal").classList.remove("acik");
+    return;
+  }
+
+  if (e.target.id === "notKaydetBtn") {
+    const yerAd = e.target.dataset.yerAd;
+    const metin = $("notInput").value.trim();
+    if (metin) geziNotlari[yerAd] = metin;
+    else delete geziNotlari[yerAd];
+    try { localStorage.setItem("geziNotlari", JSON.stringify(geziNotlari)); } catch (err) {}
+    paneliCiz();
+    $("yerModal").classList.remove("acik");
+    return;
+  }
+
   const secim = e.target.closest("[data-id]");
   if (secim) { seciliId = secim.dataset.id; hepsiniCiz(); ulkeyeDon(seciliId); return; }
 
@@ -396,7 +443,6 @@ document.addEventListener("click", (e) => {
   }
 });
 
-// Arama olayı
 $("ara").addEventListener("input", (e) => {
   aramaMetni = e.target.value.trim().toLocaleLowerCase("tr");
   kartlariCiz();
@@ -409,23 +455,12 @@ $("ara").addEventListener("input", (e) => {
   }
 });
 
-// Kıta filtresi ve sıralama olayları
-$("kitaFiltre").addEventListener("change", (e) => {
-  aktifKita = e.target.value;
-  kartlariCiz();
-});
-$("siralaSelect").addEventListener("change", (e) => {
-  aktifSira = e.target.value;
-  kartlariCiz();
-});
+$("kitaFiltre").addEventListener("change", (e) => { aktifKita = e.target.value; kartlariCiz(); });
+$("siralaSelect").addEventListener("change", (e) => { aktifSira = e.target.value; kartlariCiz(); });
 $("tumunu").addEventListener("click", (e) => {
   e.preventDefault();
-  aktifKita = "hepsi";
-  aktifSira = "varsayilan";
-  aramaMetni = "";
-  $("kitaFiltre").value = "hepsi";
-  $("siralaSelect").value = "varsayilan";
-  $("ara").value = "";
+  aktifKita = "hepsi"; aktifSira = "varsayilan"; aramaMetni = "";
+  $("kitaFiltre").value = "hepsi"; $("siralaSelect").value = "varsayilan"; $("ara").value = "";
   kartlariCiz();
 });
 
